@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head><script>if(location.pathname==="/l5iefogxw7vcpgd35gsmalery4")location.replace("/l5iefogxw7vcpgd35gsmalery4/"+location.search+location.hash)</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Financeiro Pessoal</title>
+<link rel="stylesheet" href="shell.css">
+<script src="shell.js"></script>
+<style>
+:root {
+--accent: #0f766e;
+--accent-text: #0f766e;
+--accent-contrast: #ffffff;
+--blue: #1d4ed8;
+--red: #b91c1c;
+--green: #15803d;
+--orange: #b45309;
+}
+body { background: #f4f6f8; }
+.app-header { background: #fff; border-bottom: 1px solid var(--border); }
+.brand-mark { width: 40px; height: 40px; border-radius: var(--radius); background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.tab-bar { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+.tab-bar button { background: transparent; border: 0; padding: 10px 14px; border-radius: var(--radius); font: inherit; font-weight: 600; color: var(--text-muted); cursor: pointer; white-space: nowrap; min-height: 44px; }
+.tab-bar button:hover { color: var(--text); background: #eef2f5; }
+.tab-bar button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.tab-bar button:focus-visible, .btn:focus-visible, .input:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.view { display: none; }
+.view.active { display: block; }
+.card-box { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(15,23,42,0.06); padding: 16px; }
+.grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
+.kpi-big { font-size: 1.5rem; font-weight: 700; color: var(--text); }
+.kpi-cap { font-size: 0.78rem; color: var(--text-muted); }
+.field-error { color: var(--red); font-size: 0.8rem; min-height: 1rem; }
+.warn-bar { background: #fff7ed; border: 1px solid #fed7aa; color: #7c2d12; padding: 10px 14px; border-radius: var(--radius); }
+.error-bar { background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d; padding: 10px 14px; border-radius: var(--radius); display: none; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+.pill-pago { background: #dcfce7; color: #14532d; }
+.pill-pendente { background: #ffedd5; color: #7c2d12; }
+.pill-neutral { background: #e0f2f1; color: #0f5e58; }
+.pill-blue { background: #dbeafe; color: #1e3a8a; }
+.table-wrap { overflow-x: auto; }
+.progress { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--green); }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; }
+.legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+.hbar-row { display: grid; grid-template-columns: minmax(120px, 1.2fr) 3fr minmax(90px, auto); gap: 10px; align-items: center; font-size: 0.85rem; margin-bottom: 8px; }
+.hbar-track { background: #e2e8f0; border-radius: 4px; height: 14px; overflow: hidden; }
+.hbar-fill { background: var(--accent); height: 100%; border-radius: 4px; }
+.list-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid #eef2f5; }
+.list-item:last-child { border-bottom: 0; }
+.total-row td { font-weight: 700; background: #f8fafc; }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.btn-min { min-height: 44px; min-width: 44px; }
+.small-btn { min-height: 36px; padding: 6px 10px; font-size: 0.8rem; }
+@media (max-width: 640px) {
+.hbar-row { grid-template-columns: 1fr; }
+.kpi-big { font-size: 1.25rem; }
+}
+@media print { .app-header, .tab-bar, .no-print { display: none !important; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<header class="app-header">
+<div class="shell-container p-4">
+<div class="row between gap-3">
+<div class="row gap-3">
+<div class="brand-mark" aria-hidden="true">R$</div>
+<div>
+<span class="pill pill-neutral">Finanças pessoais</span>
+<h1 class="text-xl font-bold m-0 mt-1">Controle Financeiro</h1>
+<p class="muted text-xs m-0">Acompanhe fixos, variáveis e o orçamento de cada mês.</p>
+</div>
+</div>
+<div class="row gap-2 no-print">
+<span class="pill pill-blue" id="sampleBadge" hidden>dados de exemplo</span>
+<button class="btn" data-variant="outline" data-size="sm" onclick="window.print()">Imprimir / PDF</button>
+</div>
+</div>
+</div>
+<div class="shell-container px-4 pb-3">
+<nav class="tab-bar" role="tablist" aria-label="Seções do aplicativo" id="tabBar">
+<button type="button" role="tab" data-tab="dashboard" aria-selected="true" aria-controls="view-dashboard">Dashboard</button>
+<button type="button" role="tab" data-tab="fixos" aria-selected="false" aria-controls="view-fixos">Gastos Fixos</button>
+<button type="button" role="tab" data-tab="variaveis" aria-selected="false" aria-controls="view-variaveis">Gastos Variáveis</button>
+<button type="button" role="tab" data-tab="categorias" aria-selected="false" aria-controls="view-categorias">Categorias</button>
+<button type="button" role="tab" data-tab="dados" aria-selected="false" aria-controls="view-dados">Dados</button>
+</nav>
+</div>
+</header>
+
+<main class="shell-container p-4">
+
+<!-- DASHBOARD -->
+<section class="view active" id="view-dashboard" role="tabpanel" aria-labelledby="tab-dashboard">
+<div class="row between gap-3 mb-4">
+<div>
+<h2 class="text-lg font-bold m-0">Visão do mês</h2>
+<p class="muted text-sm m-0">Escolha o mês para atualizar todos os indicadores.</p>
+</div>
+<div class="field" style="min-width:220px">
+<label for="dashMonth" class="text-xs font-medium">Mês de referência</label>
+<select class="input" id="dashMonth"></select>
+<span class="muted text-xs">Padrão: mês atual</span>
+</div>
+</div>
+<div id="dashEmpty" class="card-box empty-state" hidden>
+<p class="font-semibold m-0">Nenhum lançamento neste mês.</p>
+<p class="text-sm m-0 mt-1">Para começar, registre um gasto fixo na aba "Gastos Fixos" ou um gasto variável na aba "Gastos Variáveis".</p>
+</div>
+<div class="grid-kpi mb-4" id="dashKpis"></div>
+<div class="grid-2 mb-4">
+<div class="card-box">
+<h3 class="text-base font-semibold m-0">Fixos x Variáveis</h3>
+<p class="muted text-xs m-0 mb-3">Divisão do total geral do mês entre contas fixas e gastos do dia a dia.</p>
+<div class="row gap-4" style="flex-wrap:wrap; align-items:center">
+<svg id="donutSvg" width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="Gráfico de rosca fixos x variáveis"></svg>
+<div id="donutLegend" class="stack gap-2"></div>
+</div>
+</div>
+<div class="card-box">
+<h3 class="text-base font-semibold m-0">Evolução dos últimos 12 meses</h3>
+<p class="muted text-xs m-0 mb-3">Total, fixos e variáveis por mês. O mês selecionado aparece destacado.</p>
+<div style="overflow-x:auto"><svg id="colSvg" width="100%" height="240" viewBox="0 0 640 240" role="img" aria-label="Gráfico de colunas dos últimos 12 meses"></svg></div>
+<div class="legend-row mt-2"><span class="legend-dot" style="background:#0f766e"></span>Total <span class="legend-dot" style="background:#1d4ed8;margin-left:8px"></span>Fixos <span class="legend-dot" style="background:#b45309;margin-left:8px"></span>Variáveis</div>
+</div>
+</div>
+<div class="grid-2 mb-4">
+<div class="card-box">
+<h3 class="text-base font-semibold m-0">Total por categoria</h3>
+<p class="muted text-xs m-0 mb-3">Todas as categorias com valor no mês, do maior para o menor.</p>
+<div id="catBars"></div>
+</div>
+<div class="stack gap-4">
+<div class="card-box">
+<h3 class="text-base font-semibold m-0">Top 5 categorias em gastos variáveis</h3>
+<p class="muted text-xs m-0 mb-2">Onde o dinheiro do dia a dia mais saiu neste mês.</p>
+<div id="topVar"></div>
+</div>
+<div class="card-box">
+<h3 class="text-base font-semibold m-0">Contas fixas pendentes</h3>
+<p class="muted text-xs m-0 mb-2">Contas do mês que ainda não foram pagas.</p>
+<div id="pendingList"></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- FIXOS -->
+<section class="view" id="view-fixos" role="tabpanel" aria-labelledby="tab-fixos">
+<div class="card-box mb-4">
+<div class="row between gap-3 mb-3">
+<div>
+<h2 class="text-lg font-bold m-0" id="fixoFormTitle">Novo gasto fixo</h2>
+<p class="muted text-sm m-0">Contas que se repetem todo mês, como aluguel, condomínio e assinaturas.</p>
+</div>
+<span class="pill pill-neutral" id="fixoCountBadge">0 lançamentos</span>
+</div>
+<form id="fixoForm" novalidate>
+<input type="hidden" id="fixoId">
+<div class="form-grid">
+<div class="field">
+<label for="fixoMes" class="text-xs font-medium">Mês de referência</label>
+<div class="row gap-1">
+<select class="input" id="fixoMesM" aria-label="Mês"></select>
+<select class="input" id="fixoMesA" aria-label="Ano"></select>
+</div>
+<span class="muted text-xs">Padrão: mês atual</span>
+</div>
+<div class="field">
+<label for="fixoDesc" class="text-xs font-medium">Descrição</label>
+<input class="input" id="fixoDesc" type="text" placeholder="Ex.: Aluguel">
+<span class="field-error" id="fixoDescErr"></span>
+</div>
+<div class="field">
+<label for="fixoValor" class="text-xs font-medium">Valor (R$)</label>
+<input class="input" id="fixoValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+<span class="field-error" id="fixoValorErr"></span>
+</div>
+<div class="field">
+<label for="fixoCat" class="text-xs font-medium">Categoria</label>
+<select class="input" id="fixoCat"></select>
+<span class="field-error" id="fixoCatErr"></span>
+</div>
+<div class="field">
+<label for="fixoVenc" class="text-xs font-medium">Dia de vencimento</label>
+<input class="input" id="fixoVenc" type="number" min="1" max="31" placeholder="1 a 31">
+<span class="muted text-xs">Opcional</span>
+</div>
+<div class="field">
+<label for="fixoDataPag" class="text-xs font-medium">Data de pagamento</label>
+<input class="input" id="fixoDataPag" type="date">
+<span class="muted text-xs">Opcional</span>
+</div>
+<div class="field">
+<label for="fixoStatus" class="text-xs font-medium">Status</label>
+<select class="input" id="fixoStatus">
+<option value="Pendente">Pendente</option>
+<option value="Pago">Pago</option>
+</select>
+</div>
+<div class="field">
+<label for="fixoObs" class="text-xs font-medium">Observação</label>
+<input class="input" id="fixoObs" type="text" placeholder="Ex.: Pago pelo app do banco">
+</div>
+</div>
+<div class="row gap-2 mt-3">
+<button class="btn" type="submit">Salvar</button>
+<button class="btn" type="button" data-variant="ghost" id="fixoCancel" hidden>Cancelar edição</button>
+</div>
+</form>
+</div>
+
+<div class="card-box mb-4">
+<div class="form-grid mb-3">
+<div class="field">
+<label for="fixoFiltroMes" class="text-xs font-medium">Filtrar por mês</label>
+<select class="input" id="fixoFiltroMes"></select>
+</div>
+<div class="field">
+<label for="fixoFiltroStatus" class="text-xs font-medium">Status</label>
+<select class="input" id="fixoFiltroStatus">
+<option value="">Todos</option>
+<option value="Pago">Pagos</option>
+<option value="Pendente">Pendentes</option>
+</select>
+</div>
+<div class="field">
+<label for="fixoBusca" class="text-xs font-medium">Buscar por descrição</label>
+<input class="input" id="fixoBusca" type="search" placeholder="Ex.: internet">
+</div>
+<div class="field">
+<button class="btn" data-variant="secondary" id="btnCopiarFixos" type="button">Copiar fixos do mês anterior</button>
+<span class="muted text-xs">Copia para o mês filtrado sem duplicar.</span>
+</div>
+</div>
+<div class="table-wrap">
+<table class="shell-table" style="width:100%">
+<thead>
+<tr>
+<th>Descrição</th><th>Categoria</th><th class="num">Valor</th><th class="num">Vencimento</th><th>Data de pagamento</th><th>Status</th><th>Ações</th>
+</tr>
+</thead>
+<tbody id="fixoBody"></tbody>
+<tfoot id="fixoFoot"></tfoot>
+</table>
+</div>
+</div>
+</section>
+
+<!-- VARIAVEIS -->
+<section class="view" id="view-variaveis" role="tabpanel" aria-labelledby="tab-variaveis">
+<div class="card-box mb-4">
+<div class="row between gap-3 mb-3">
+<div>
+<h2 class="text-lg font-bold m-0" id="varFormTitle">Novo gasto variável</h2>
+<p class="muted text-sm m-0">Compras do dia a dia. O mês é definido automaticamente pela data.</p>
+</div>
+<span class="pill pill-neutral" id="varCountBadge">0 lançamentos</span>
+</div>
+<form id="varForm" novalidate>
+<input type="hidden" id="varId">
+<div class="form-grid">
+<div class="field">
+<label for="varData" class="text-xs font-medium">Data do gasto</label>
+<input class="input" id="varData" type="date">
+<span class="field-error" id="varDataErr"></span>
+</div>
+<div class="field">
+<label for="varDesc" class="text-xs font-medium">Descrição</label>
+<input class="input" id="varDesc" type="text" placeholder="Ex.: Supermercado">
+<span class="field-error" id="varDescErr"></span>
+</div>
+<div class="field">
+<label for="varValor" class="text-xs font-medium">Valor (R$)</label>
+<input class="input" id="varValor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00">
+<span class="field-error" id="varValorErr"></span>
+</div>
+<div class="field">
+<label for="varCat" class="text-xs font-medium">Categoria</label>
+<select class="input" id="varCat"></select>
+<span class="field-error" id="varCatErr"></span>
+</div>
+<div class="field">
+<label for="varForma" class="text-xs font-medium">Forma de pagamento</label>
+<select class="input" id="varForma">
+<option>Dinheiro</option><option>PIX</option><option>Débito</option><option>Crédito à vista</option><option>Crédito parcelado</option><option>Boleto</option><option>Transferência</option>
+</select>
+</div>
+<div class="field">
+<label for="varObs" class="text-xs font-medium">Observação</label>
+<input class="input" id="varObs" type="text" placeholder="Opcional">
+</div>
+</div>
+<div class="row gap-2 mt-3">
+<button class="btn" type="submit">Salvar</button>
+<button class="btn" type="button" data-variant="ghost" id="varCancel" hidden>Cancelar edição</button>
+</div>
+</form>
+</div>
+
+<div class="card-box mb-4">
+<div class="form-grid mb-3">
+<div class="field">
+<label for="varFiltroMes" class="text-xs font-medium">Mês</label>
+<select class="input" id="varFiltroMes"></select>
+</div>
+<div class="field">
+<label for="varFiltroCat" class="text-xs font-medium">Categoria</label>
+<select class="input" id="varFiltroCat"></select>
+</div>
+<div class="field">
+<label for="varFiltroForma" class="text-xs font-medium">Forma de pagamento</label>
+<select class="input" id="varFiltroForma"></select>
+</div>
+<div class="field">
+<label for="varBusca" class="text-xs font-medium">Buscar por descrição</label>
+<input class="input" id="varBusca" type="search" placeholder="Ex.: farmácia">
+</div>
+<div class="field">
+<label for="varOrdem" class="text-xs font-medium">Ordenar por</label>
+<select class="input" id="varOrdem">
+<option value="data">Data (mais recente)</option>
+<option value="valorDesc">Valor (maior primeiro)</option>
+<option value="valorAsc">Valor (menor primeiro)</option>
+</select>
+</div>
+</div>
+<div class="table-wrap">
+<table class="shell-table" style="width:100%">
+<thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Forma de pagamento</th><th class="num">Valor</th><th>Ações</th></tr></thead>
+<tbody id="varBody"></tbody>
+<tfoot id="varFoot"></tfoot>
+</table>
+</div>
+</div>
+</section>
+
+<!-- CATEGORIAS -->
+<section class="view" id="view-categorias" role="tabpanel" aria-labelledby="tab-categorias">
+<div class="grid-2">
+<div class="card-box">
+<h2 class="text-lg font-bold m-0">Nova categoria</h2>
+<p class="muted text-sm mb-3">As categorias alimentam os selects dos lançamentos. Nomes não podem se repetir.</p>
+<form id="catForm" novalidate>
+<input type="hidden" id="catId">
+<div class="field mb-3">
+<label for="catNome" class="text-xs font-medium">Nome</label>
+<input class="input" id="catNome" type="text" placeholder="Ex.: Pets">
+<span class="field-error" id="catNomeErr"></span>
+</div>
+<div class="field mb-3">
+<label for="catTipo" class="text-xs font-medium">Tipo</label>
+<select class="input" id="catTipo">
+<option>Fixo</option><option>Variável</option><option>Ambos</option>
+</select>
+</div>
+<div class="row gap-2">
+<button class="btn" type="submit" id="catSubmit">Adicionar categoria</button>
+<button class="btn" type="button" data-variant="ghost" id="catCancel" hidden>Cancelar</button>
+</div>
+</form>
+</div>
+<div class="card-box">
+<div class="row between mb-2">
+<div>
+<h2 class="text-lg font-bold m-0">Categorias cadastradas</h2>
+<p class="muted text-sm m-0">Edite o nome ou o tipo, ou exclua as que não têm lançamentos.</p>
+</div>
+<span class="pill pill-neutral" id="catCountBadge"></span>
+</div>
+<div class="table-wrap">
+<table class="shell-table" style="width:100%">
+<thead><tr><th>Nome</th><th>Tipo</th><th>Uso</th><th>Ações</th></tr></thead>
+<tbody id="catBody"></tbody>
+</table>
+</div>
+</div>
+</div>
+</section>
+
+<!-- DADOS -->
+<section class="view" id="view-dados" role="tabpanel" aria-labelledby="tab-dados">
+<div class="grid-kpi mb-4" id="dadosKpis"></div>
+<div class="grid-2">
+<div class="card-box">
+<h2 class="text-lg font-bold m-0">Exportar</h2>
+<p class="muted text-sm mb-3">Os CSVs usam ponto e vírgula e valores em formato brasileiro, prontos para o Excel.</p>
+<div class="stack gap-2">
+<button class="btn" data-variant="outline" id="btnExpFixos" type="button">Exportar gastos fixos (CSV)</button>
+<button class="btn" data-variant="outline" id="btnExpVar" type="button">Exportar gastos variáveis (CSV)</button>
+<button class="btn" data-variant="secondary" id="btnBackup" type="button">Baixar backup completo (JSON)</button>
+</div>
+</div>
+<div class="card-box">
+<h2 class="text-lg font-bold m-0">Importar backup</h2>
+<p class="muted text-sm mb-3">Importar substitui todos os dados atuais. Faça um backup antes.</p>
+<div class="field mb-3">
+<label for="importFile" class="text-xs font-medium">Arquivo de backup (.json)</label>
+<input class="input" id="importFile" type="file" accept="application/json,.json">
+<span class="field-error" id="importErr"></span>
+</div>
+<div class="stack gap-2">
+<button class="btn" data-variant="outline" id="btnImport" type="button">Importar backup</button>
+<button class="btn" data-variant="ghost" id="btnRestaurarExemplo" type="button">Restaurar dados de exemplo</button>
+</div>
+</div>
+</div>
+<div class="card-box mt-4">
+<p class="muted text-xs m-0">Os dados ficam salvos apenas neste navegador (localStorage). Limpar os dados do navegador apaga tudo.</p>
+</div>
+</section>
+
+</main>
+
+<!-- Dialog confirmação -->
+<dialog class="dialog" id="confirmDialog">
+<div>
+<header>
+<h2 id="confirmTitle">Confirmar</h2>
+<p id="confirmMsg" class="muted text-sm"></p>
+</header>
+<footer class="dialog-actions">
+<button class="btn" data-variant="ghost" type="button" id="confirmNo">Cancelar</button>
+<button class="btn" data-variant="destructive" type="button" id="confirmYes">Confirmar</button>
+</footer>
+</div>
+</dialog>
+
+<footer class="shell-footer shell-container px-4 py-4 muted text-xs">
+Os dados ficam salvos apenas neste navegador. Nenhuma informação é enviada a servidores.
+</footer>
+
+<script>
+(function () {
+"use strict";
+const STORAGE_KEY = "controle_financeiro_v1";
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+const FORMAS = ["Dinheiro","PIX","Débito","Crédito à vista","Crédito parcelado","Boleto","Transferência"];
+const CAT_INICIAIS = [
+["Moradia (aluguel/financiamento)","Fixo"],["Condomínio","Fixo"],["Energia elétrica","Variável"],["Água e saneamento","Variável"],
+["Internet e telefone","Fixo"],["Assinaturas e streaming","Fixo"],["Seguros (auto, vida, residencial)","Fixo"],["Saúde (plano/convênio)","Fixo"],
+["Educação (mensalidade/cursos)","Fixo"],["Serviços domésticos","Fixo"],["Dívidas e financiamentos","Fixo"],["Investimentos e reserva","Fixo"],
+["Impostos e taxas","Variável"],["Alimentação (mercado)","Variável"],["Alimentação (fora e delivery)","Variável"],
+["Transporte (combustível, app, ônibus)","Variável"],["Manutenção (casa e veículo)","Variável"],["Saúde (farmácia, consultas, exames)","Variável"],
+["Educação (material, livros)","Variável"],["Lazer","Variável"],["Vestuário","Variável"],["Cuidados pessoais","Variável"],
+["Presentes e doações","Variável"],["Outros","Ambos"]
+];
+
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function mesAtual() { const d = new Date(); return String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear(); }
+function hojeISO() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function isoToBR(iso) { if (!iso) return "—"; const [y, m, d] = iso.split("-"); return d + "/" + m + "/" + y; }
+function mesDeISO(iso) { const [y, m] = iso.split("-"); return m + "/" + y; }
+function mesPrev(mm) { let [m, y] = mm.split("/").map(Number); m--; if (m === 0) { m = 12; y--; } return String(m).padStart(2, "0") + "/" + y; }
+function mesAddMonths(mm, n) { let [m, y] = mm.split("/").map(Number); let idx = y * 12 + (m - 1) + n; return String(idx % 12 + 1).padStart(2, "0") + "/" + Math.floor(idx / 12); }
+function mesLabel(mm) { const [m, y] = mm.split("/"); return MESES[Number(m) - 1] + " de " + y; }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function toNum(v) { return Math.round(Number(v) * 100) / 100; }
+function pct(v) { return (isFinite(v) ? v : 0).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + "%"; }
+
+function seedData() {
+const cats = CAT_INICIAIS.map(([nome, tipo]) => ({ id: uid(), nome, tipo, ativa: true }));
+const cid = n => cats.find(c => c.nome === n).id;
+const cn = n => cats.find(c => c.nome === n).nome;
+const M = "12/2026";
+const fixos = [
+{ id: uid(), mesReferencia: M, descricao: "Aluguel", valor: 1800, categoria: cn("Moradia (aluguel/financiamento)"), diaVencimento: 5, dataPagamento: "2026-12-05", status: "Pago", observacao: "" },
+{ id: uid(), mesReferencia: M, descricao: "Condomínio", valor: 450, categoria: cn("Condomínio"), diaVencimento: 10, dataPagamento: "2026-12-10", status: "Pago", observacao: "" },
+{ id: uid(), mesReferencia: M, descricao: "Energia elétrica", valor: 238.75, categoria: cn("Energia elétrica"), diaVencimento: 15, dataPagamento: "2026-12-15", status: "Pago", observacao: "" },
+{ id: uid(), mesReferencia: M, descricao: "Internet 500 Mbps", valor: 119.9, categoria: cn("Internet e telefone"), diaVencimento: 12, dataPagamento: "2026-12-12", status: "Pago", observacao: "" },
+{ id: uid(), mesReferencia: M, descricao: "Plano de saúde", valor: 389, categoria: cn("Saúde (plano/convênio)"), diaVencimento: 20, dataPagamento: "", status: "Pendente", observacao: "" },
+{ id: uid(), mesReferencia: M, descricao: "Assinaturas de streaming", valor: 62.8, categoria: cn("Assinaturas e streaming"), diaVencimento: 25, dataPagamento: "", status: "Pendente", observacao: "" }
+];
+const variaveis = [
+{ id: uid(), data: "2026-12-02", descricao: "Supermercado do mês", valor: 612.4, categoria: cn("Alimentação (mercado)"), formaPagamento: "Débito", observacao: "" },
+{ id: uid(), data: "2026-12-03", descricao: "Almoço no shopping", valor: 48.9, categoria: cn("Alimentação (fora e delivery)"), formaPagamento: "PIX", observacao: "" },
+{ id: uid(), data: "2026-12-05", descricao: "Combustível", valor: 210, categoria: cn("Transporte (combustível, app, ônibus)"), formaPagamento: "Crédito à vista", observacao: "" },
+{ id: uid(), data: "2026-12-08", descricao: "Farmácia", valor: 87.35, categoria: cn("Saúde (farmácia, consultas, exames)"), formaPagamento: "PIX", observacao: "" },
+{ id: uid(), data: "2026-12-11", descricao: "Uber para reunião", valor: 34.6, categoria: cn("Transporte (combustível, app, ônibus)"), formaPagamento: "Crédito à vista", observacao: "" },
+{ id: uid(), data: "2026-12-14", descricao: "Cinema com a família", valor: 96, categoria: cn("Lazer"), formaPagamento: "Débito", observacao: "" },
+{ id: uid(), data: "2026-12-18", descricao: "Feira semanal", valor: 145.2, categoria: cn("Alimentação (mercado)"), formaPagamento: "Dinheiro", observacao: "" },
+{ id: uid(), data: "2026-12-21", descricao: "Livro técnico", valor: 79.9, categoria: cn("Educação (material, livros)"), formaPagamento: "PIX", observacao: "" }
+];
+return { version: 1, sample: true, categorias: cats, fixos, variaveis };
+}
+
+let db = load();
+const ui = { tab: "dashboard", editFixo: null, editVar: null, editCat: null, pendingConfirm: null };
+
+function load() {
+try {
+const raw = localStorage.getItem(STORAGE_KEY);
+if (raw) { const d = JSON.parse(raw); if (d && Array.isArray(d.categorias)) return d; }
+} catch (e) {}
+const s = seedData(); save(s); return s;
+}
+function save(d = db) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); } catch (e) {} }
+function toast(msg, type) { window.skipUI.toast(msg, type ? { type } : undefined); }
+
+function catByNome(n) { return db.categorias.find(c => c.nome === n); }
+function usoCategoria(nome) {
+return db.fixos.filter(f => f.categoria === nome).length + db.variaveis.filter(v => v.categoria === nome).length;
+}
+function catsParaTipo(tipo) {
+return db.categorias.filter(c => c.ativa && (c.tipo === tipo || c.tipo === "Ambos")).map(c => c.nome);
+}
+function mesesComDados() {
+const set = new Set();
+db.fixos.forEach(f => set.add(f.mesReferencia));
+db.variaveis.forEach(v => set.add(mesDeISO(v.data)));
+return set;
+}
+function mesesOpcoes() {
+const set = mesesComDados();
+set.add(mesAtual());
+for (let i = -12; i <= 12; i++) set.add(mesAddMonths(mesAtual(), i));
+return [...set].sort((a, b) => {
+const [ma, ya] = a.split("/").map(Number), [mb, yb] = b.split("/").map(Number);
+return ya * 12 + ma - (yb * 12 + mb);
+});
+}
+
+function fillMonthSelect(sel, value, includeAll) {
+const opts = mesesOpcoes();
+let html = includeAll ? '<option value="">Todos os meses</option>' : "";
+html += opts.map(m => `<option value="${m}">${esc(mesLabel(m))}</option>`).join("");
+sel.innerHTML = html;
+if (value !== undefined && value !== null) sel.value = value;
+}
+function fillCatSelect(sel, tipo, value, includeAll, allLabel) {
+const nomes = tipo ? catsParaTipo(tipo) : db.categorias.filter(c => c.ativa).map(c => c.nome);
+let html = includeAll ? `<option value="">${allLabel || "Todas"}</option>` : '<option value="">Selecione</option>';
+html += nomes.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+sel.innerHTML = html;
+if (value) sel.value = value;
+}
+
+function setupMonthSelectors() {
+const dash = document.getElementById("dashMonth");
+if (!dash.dataset.init) { fillMonthSelect(dash, mesAtual()); dash.dataset.init = "1"; dash.addEventListener("change", renderDashboard); }
+else fillMonthSelect(dash, dash.value);
+const ff = document.getElementById("fixoFiltroMes");
+if (!ff.dataset.init) { fillMonthSelect(ff, mesAtual()); ff.dataset.init = "1"; ff.addEventListener("change", renderFixos); }
+else fillMonthSelect(ff, ff.value);
+const vf = document.getElementById("varFiltroMes");
+if (!vf.dataset.init) { fillMonthSelect(vf, "", true); vf.dataset.init = "1"; vf.addEventListener("change", renderVar); }
+else fillMonthSelect(vf, vf.value, true);
+const mm = document.getElementById("fixoMesM"), ma = document.getElementById("fixoMesA");
+if (!mm.dataset.init) {
+mm.innerHTML = MESES.map((n, i) => `<option value="${String(i + 1).padStart(2, "0")}">${n}</option>`).join("");
+const y = new Date().getFullYear();
+let ay = ""; for (let yy = y - 3; yy <= y + 3; yy++) ay += `<option value="${yy}">${yy}</option>`;
+ma.innerHTML = ay;
+mm.dataset.init = "1";
+resetFixoMonthPicker(mesAtual());
+}
+}
+function resetFixoMonthPicker(mes) {
+const [m, y] = mes.split("/");
+document.getElementById("fixoMesM").value = m;
+document.getElementById("fixoMesA").value = y;
+}
+function fixoMesPicked() {
+return document.getElementById("fixoMesM").value + "/" + document.getElementById("fixoMesA").value;
+}
+
+function renderTabs() {
+document.querySelectorAll("#tabBar button").forEach(b => {
+b.setAttribute("aria-selected", b.dataset.tab === ui.tab ? "true" : "false");
+});
+document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + ui.tab));
+}
+function switchTab(t) { ui.tab = t; renderTabs(); renderAll(); }
+
+function renderAll() {
+setupMonthSelectors();
+document.getElementById("sampleBadge").hidden = !db.sample;
+fillCatSelect(document.getElementById("fixoCat"), "Fixo", document.getElementById("fixoCat").value);
+fillCatSelect(document.getElementById("varCat"), "Variável", document.getElementById("varCat").value);
+const fc = document.getElementById("varFiltroCat");
+const prevFc = fc.value;
+fillCatSelect(fc, null, prevFc, true, "Todas as categorias");
+const ffo = document.getElementById("varFiltroForma");
+const prevFo = ffo.value;
+ffo.innerHTML = '<option value="">Todas as formas</option>' + FORMAS.map(f => `<option>${f}</option>`).join("");
+ffo.value = prevFo;
+if (ui.tab === "dashboard") renderDashboard();
+if (ui.tab === "fixos") renderFixos();
+if (ui.tab === "variaveis") renderVar();
+if (ui.tab === "categorias") renderCategorias();
+if (ui.tab === "dados") renderDados();
+}
+
+/* ---------- DASHBOARD ---------- */
+function totaisMes(mes) {
+const fixos = db.fixos.filter(f => f.mesReferencia === mes);
+const vars = db.variaveis.filter(v => mesDeISO(v.data) === mes);
+const totFix = fixos.reduce((s, f) => s + f.valor, 0);
+const totPago = fixos.filter(f => f.status === "Pago").reduce((s, f) => s + f.valor, 0);
+const totPend = fixos.filter(f => f.status !== "Pago").reduce((s, f) => s + f.valor, 0);
+const qtdPend = fixos.filter(f => f.status !== "Pago").length;
+const totVar = vars.reduce((s, v) => s + v.valor, 0);
+return { fixos, vars, totFix: toNum(totFix), totPago: toNum(totPago), totPend: toNum(totPend), qtdPend, totVar: toNum(totVar), total: toNum(totFix + totVar) };
+}
+
+function renderDashboard() {
+const mes = document.getElementById("dashMonth").value;
+const t = totaisMes(mes);
+const vazio = t.fixos.length === 0 && t.vars.length === 0;
+document.getElementById("dashEmpty").hidden = !vazio;
+const pctPago = t.totFix > 0 ? (t.totPago / t.totFix) * 100 : 0;
+const ticket = t.vars.length ? t.totVar / t.vars.length : 0;
+document.getElementById("dashKpis").innerHTML = [
+kpi("Total gastos fixos", BRL.format(t.totFix), "Contas recorrentes do mês"),
+kpi("Total gastos variáveis", BRL.format(t.totVar), "Compras do dia a dia"),
+kpi("Total geral do mês", BRL.format(t.total), "Fixos somados a variáveis"),
+kpi("Fixos pagos", BRL.format(t.totPago), "Já quitados neste mês"),
+kpi("Fixos pendentes", BRL.format(t.totPend), `${t.qtdPend} ${t.qtdPend === 1 ? "conta" : "contas"} em aberto`),
+`<div class="card-box"><div class="kpi-cap">Fixos já pagos</div><div class="kpi-big">${pct(pctPago)}</div><div class="progress mt-2 mb-1"><span style="width:${Math.min(100, pctPago).toFixed(1)}%"></span></div><div class="kpi-cap">Percentual dos fixos do mês</div></div>`,
+kpi("Lançamentos variáveis", String(t.vars.length), "Quantidade no mês"),
+kpi("Ticket médio variável", BRL.format(toNum(ticket)), "Valor médio por lançamento")
+].join("");
+renderDonut(t);
+renderColumns(mes);
+renderCatBars(mes, t);
+renderTopVar(t);
+renderPendentes(mes, t);
+}
+function kpi(label, value, cap) {
+return `<div class="card-box"><div class="kpi-cap">${esc(label)}</div><div class="kpi-big">${value}</div><div class="kpi-cap">${esc(cap)}</div></div>`;
+}
+
+function renderDonut(t) {
+const svg = document.getElementById("donutSvg");
+const legend = document.getElementById("donutLegend");
+const total = t.totFix + t.totVar;
+if (total <= 0) {
+svg.innerHTML = `<circle cx="90" cy="90" r="64" fill="none" stroke="#e2e8f0" stroke-width="28"/><text x="90" y="95" text-anchor="middle" font-size="13" fill="#475569">Sem dados</text>`;
+legend.innerHTML = `<p class="muted text-sm m-0">Lance gastos para ver a divisão.</p>`;
+return;
+}
+const r = 64, C = 2 * Math.PI * r;
+const pFix = t.totFix / total, pVar = t.totVar / total;
+const fixLen = C * pFix, varLen = C * pVar;
+svg.innerHTML = `
+<g transform="rotate(-90 90 90)">
+<circle cx="90" cy="90" r="${r}" fill="none" stroke="#1d4ed8" stroke-width="28" stroke-dasharray="${fixLen} ${C}" stroke-dashoffset="0"/>
+<circle cx="90" cy="90" r="${r}" fill="none" stroke="#b45309" stroke-width="28" stroke-dasharray="${varLen} ${C}" stroke-dashoffset="${-fixLen}"/>
+</g>
+<text x="90" y="86" text-anchor="middle" font-size="12" fill="#475569">Total</text>
+<text x="90" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">${esc(BRL.format(total))}</text>`;
+legend.innerHTML = `
+<div class="legend-row"><span class="legend-dot" style="background:#1d4ed8"></span><span><strong>Fixos</strong>: ${BRL.format(t.totFix)} (${pct(pFix * 100)})</span></div>
+<div class="legend-row"><span class="legend-dot" style="background:#b45309"></span><span><strong>Variáveis</strong>: ${BRL.format(t.totVar)} (${pct(pVar * 100)})</span></div>`;
+}
+
+function renderColumns(mes) {
+const svg = document.getElementById("colSvg");
+const meses = [];
+for (let i = -11; i <= 0; i++) meses.push(mesAddMonths(mes, i));
+const dados = meses.map(m => { const t = totaisMes(m); return { m, total: t.total, fix: t.totFix, var: t.totVar }; });
+const max = Math.max(1, ...dados.map(d => d.total));
+const W = 640, H = 240, padL = 40, padB = 36, padT = 12;
+const plotH = H - padB - padT;
+const groupW = (W - padL - 10) / dados.length;
+const barW = Math.max(3, Math.min(10, groupW / 4));
+let out = "";
+for (let g = 0; g <= 4; g++) {
+const y = padT + plotH - (plotH * g / 4);
+out += `<line x1="${padL}" x2="${W}" y1="${y}" y2="${y}" stroke="#e2e8f0"/>`;
+out += `<text x="${padL - 4}" y="${y + 4}" text-anchor="end" font-size="9" fill="#475569">${Math.round(max * g / 4 / 1000)}k</text>`;
+}
+dados.forEach((d, i) => {
+const cx = padL + groupW * i + groupW / 2;
+const hTot = plotH * d.total / max, hFix = plotH * d.fix / max, hVar = plotH * d.var / max;
+const baseY = padT + plotH;
+const sel = d.m === mes;
+const x0 = cx - barW * 1.5 - 1;
+out += `<rect x="${x0}" y="${baseY - hTot}" width="${barW}" height="${hTot}" fill="${sel ? "#0f766e" : "#5eaaa3"}" rx="2"><title>Total ${esc(mesLabel(d.m))}: ${esc(BRL.format(d.total))}</title></rect>`;
+out += `<rect x="${x0 + barW + 1}" y="${baseY - hFix}" width="${barW}" height="${hFix}" fill="#1d4ed8" rx="2" opacity="${sel ? 1 : 0.7}"><title>Fixos: ${esc(BRL.format(d.fix))}</title></rect>`;
+out += `<rect x="${x0 + (barW + 1) * 2}" y="${baseY - hVar}" width="${barW}" height="${hVar}" fill="#b45309" rx="2" opacity="${sel ? 1 : 0.7}"><title>Variáveis: ${esc(BRL.format(d.var))}</title></rect>`;
+out += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="10" font-weight="${sel ? 700 : 400}" fill="${sel ? "#0f172a" : "#475569"}">${esc(MESES[Number(d.m.slice(0, 2)) - 1].slice(0, 3))}</text>`;
+if (sel) out += `<rect x="${cx - groupW / 2 + 2}" y="${padT - 4}" width="${groupW - 4}" height="${plotH + 8}" fill="none" stroke="#0f172a" stroke-dasharray="3 3" rx="4"/>`;
+});
+svg.innerHTML = out;
+}
+
+function renderCatBars(mes, t) {
+const box = document.getElementById("catBars");
+const mapa = {};
+t.fixos.forEach(f => { mapa[f.categoria] = (mapa[f.categoria] || 0) + f.valor; });
+t.vars.forEach(v => { mapa[v.categoria] = (mapa[v.categoria] || 0) + v.valor; });
+const itens = Object.entries(mapa).map(([n, v]) => [n, toNum(v)]).sort((a, b) => b[1] - a[1]);
+if (!itens.length) { box.innerHTML = `<p class="muted text-sm m-0">Nenhuma categoria com valor neste mês.</p>`; return; }
+const max = itens[0][1];
+box.innerHTML = itens.map(([n, v]) => `
+<div class="hbar-row">
+<span title="${esc(n)}">${esc(n)}</span>
+<div class="hbar-track" role="presentation"><div class="hbar-fill" style="width:${(v / max * 100).toFixed(1)}%"></div></div>
+<span class="mono text-right">${esc(BRL.format(v))}</span>
+</div>`).join("");
+}
+
+function renderTopVar(t) {
+const box = document.getElementById("topVar");
+const mapa = {};
+t.vars.forEach(v => { mapa[v.categoria] = (mapa[v.categoria] || 0) + v.valor; });
+const top = Object.entries(mapa).sort((a, b) => b[1] - a[1]).slice(0, 5);
+if (!top.length) { box.innerHTML = `<p class="muted text-sm m-0">Sem gastos variáveis neste mês.</p>`; return; }
+box.innerHTML = top.map(([n, v], i) => `<div class="list-item"><span><span class="pill pill-neutral">${i + 1}º</span> ${esc(n)}</span><strong class="mono">${esc(BRL.format(toNum(v)))}</strong></div>`).join("");
+}
+
+function renderPendentes(mes, t) {
+const box = document.getElementById("pendingList");
+const pend = t.fixos.filter(f => f.status !== "Pago");
+if (!pend.length) { box.innerHTML = `<p class="muted text-sm m-0">Nenhuma conta pendente neste mês. Tudo em dia.</p>`; return; }
+box.innerHTML = pend.map(f => `
+<div class="list-item">
+<div><strong>${esc(f.descricao)}</strong><div class="kpi-cap">Venc. dia ${f.diaVencimento || "—"} • ${esc(BRL.format(f.valor))}</div></div>
+<button class="btn small-btn btn-min" data-variant="secondary" type="button" data-pagar="${f.id}">Pagar</button>
+</div>`).join("");
+}
+
+/* ---------- FIXOS ---------- */
+function fixosFiltrados() {
+const mes = document.getElementById("fixoFiltroMes").value;
+const st = document.getElementById("fixoFiltroStatus").value;
+const q = document.getElementById("fixoBusca").value.trim().toLowerCase();
+return db.fixos.filter(f => (!mes || f.mesReferencia === mes) && (!st || f.status === st) && (!q || f.descricao.toLowerCase().includes(q)));
+}
+function renderFixos() {
+const rows = fixosFiltrados();
+const mes = document.getElementById("fixoFiltroMes").value;
+document.getElementById("fixoCountBadge").textContent = db.fixos.length + (db.fixos.length === 1 ? " lançamento" : " lançamentos");
+const body = document.getElementById("fixoBody");
+if (!rows.length) {
+body.innerHTML = `<tr><td colspan="7" class="empty-state">Nenhum gasto fixo encontrado com estes filtros. Adicione um pelo formulário acima ou copie os fixos do mês anterior.</td></tr>`;
+} else {
+body.innerHTML = rows.map(f => `
+<tr>
+<td><strong>${esc(f.descricao)}</strong>${f.observacao ? `<div class="kpi-cap">${esc(f.observacao)}</div>` : ""}</td>
+<td>${esc(f.categoria)}</td>
+<td class="num mono">${esc(BRL.format(f.valor))}</td>
+<td class="num">${f.diaVencimento || "—"}</td>
+<td>${isoToBR(f.dataPagamento)}</td>
+<td><span class="pill ${f.status === "Pago" ? "pill-pago" : "pill-pendente"}">${f.status}</span></td>
+<td>
+<div class="row gap-1">
+${f.status !== "Pago" ? `<button class="btn small-btn btn-min" data-variant="secondary" type="button" data-pagar="${f.id}">Pagar</button>` : ""}
+<button class="btn small-btn btn-min" data-variant="outline" type="button" data-edit-fixo="${f.id}">Editar</button>
+<button class="btn small-btn btn-min" data-variant="ghost" type="button" data-del-fixo="${f.id}">Excluir</button>
+</div>
+</td>
+</tr>`).join("");
+}
+const total = rows.reduce((s, f) => s + f.valor, 0);
+const pago = rows.filter(f => f.status === "Pago").reduce((s, f) => s + f.valor, 0);
+const pend = rows.filter(f => f.status !== "Pago");
+const pendTot = pend.reduce((s, f) => s + f.valor, 0);
+document.getElementById("fixoFoot").innerHTML = `
+<tr class="total-row"><td colspan="2">Totais${mes ? " de " + esc(mesLabel(mes)) : " (todos os meses)"}</td><td class="num mono">${esc(BRL.format(toNum(total)))}</td><td colspan="4"></td></tr>
+<tr><td colspan="2">Total pago</td><td class="num mono" style="color:var(--green)">${esc(BRL.format(toNum(pago)))}</td><td colspan="4"></td></tr>
+<tr><td colspan="2">Total pendente</td><td class="num mono" style="color:var(--red)">${esc(BRL.format(toNum(pendTot)))}</td><td colspan="4"></td></tr>
+<tr><td colspan="2">Quantidade de pendentes</td><td class="num">${pend.length}</td><td colspan="4"></td></tr>`;
+}
+
+function validarFixo() {
+let ok = true;
+const desc = document.getElementById("fixoDesc").value.trim();
+const val = Number(document.getElementById("fixoValor").value);
+const cat = document.getElementById("fixoCat").value;
+const dia = document.getElementById("fixoVenc").value;
+const set = (id, msg) => { document.getElementById(id).textContent = msg; if (msg) ok = false; };
+set("fixoDescErr", desc ? "" : "Informe a descrição.");
+set("fixoValorErr", (document.getElementById("fixoValor").value !== "" && val > 0) ? "" : "Informe um valor maior que zero.");
+set("fixoCatErr", cat ? "" : "Selecione uma categoria.");
+if (dia !== "" && (Number(dia) < 1 || Number(dia) > 31)) { document.getElementById("fixoVencErr") ; ok = false; toast("Dia de vencimento deve estar entre 1 e 31.", "error"); }
+return ok;
+}
+function clearFixoForm() {
+document.getElementById("fixoId").value = "";
+document.getElementById("fixoDesc").value = "";
+document.getElementById("fixoValor").value = "";
+document.getElementById("fixoVenc").value = "";
+document.getElementById("fixoDataPag").value = "";
+document.getElementById("fixoStatus").value = "Pendente";
+document.getElementById("fixoObs").value = "";
+document.getElementById("fixoCat").value = "";
+resetFixoMonthPicker(mesAtual());
+document.getElementById("fixoFormTitle").textContent = "Novo gasto fixo";
+document.getElementById("fixoCancel").hidden = true;
+ui.editFixo = null;
+["fixoDescErr","fixoValorErr","fixoCatErr"].forEach(id => document.getElementById(id).textContent = "");
+}
+function editFixo(id) {
+const f = db.fixos.find(x => x.id === id); if (!f) return;
+ui.editFixo = id;
+document.getElementById("fixoId").value = id;
+const [m, y] = f.mesReferencia.split("/");
+document.getElementById("fixoMesM").value = m;
+document.getElementById("fixoMesA").value = y;
+document.getElementById("fixoDesc").value = f.descricao;
+document.getElementById("fixoValor").value = f.valor;
+fillCatSelect(document.getElementById("fixoCat"), "Fixo", f.categoria);
+document.getElementById("fixoVenc").value = f.diaVencimento || "";
+document.getElementById("fixoDataPag").value = f.dataPagamento || "";
+document.getElementById("fixoStatus").value = f.status;
+document.getElementById("fixoObs").value = f.observacao || "";
+document.getElementById("fixoFormTitle").textContent = "Editar gasto fixo";
+document.getElementById("fixoCancel").hidden = false;
+document.getElementById("fixoDesc").focus();
+}
+function pagarFixo(id) {
+const f = db.fixos.find(x => x.id === id); if (!f) return;
+f.status = "Pago"; f.dataPagamento = hojeISO(); save();
+toast(`"${f.descricao}" marcado como pago.`, "success");
+renderAll();
+}
+function confirmar(titulo, msg, cb) {
+document.getElementById("confirmTitle").textContent = titulo;
+document.getElementById("confirmMsg").textContent = msg;
+ui.pendingConfirm = cb;
+document.getElementById("confirmDialog").showModal();
+}
+function copiarFixos() {
+const destino = document.getElementById("fixoFiltroMes").value || mesAtual();
+const origem = mesPrev(destino);
+const fontes = db.fixos.filter(f => f.mesReferencia === origem);
+if (!fontes.length) { toast(`Não há gastos fixos em ${mesLabel(origem)} para copiar.`, "error"); return; }
+let n = 0;
+fontes.forEach(f => {
+const existe = db.fixos.some(g => g.mesReferencia === destino && g.descricao.toLowerCase() === f.descricao.toLowerCase() && g.categoria === f.categoria);
+if (!existe) {
+db.fixos.push({ id: uid(), mesReferencia: destino, descricao: f.descricao, valor: f.valor, categoria: f.categoria, diaVencimento: f.diaVencimento, dataPagamento: "", status: "Pendente", observacao: f.observacao || "" });
+n++;
+}
+});
+save();
+toast(n ? `${n} gasto(s) copiado(s) para ${mesLabel(destino)}.` : "Todos os fixos já existem no mês destino.", n ? "success" : undefined);
+renderAll();
+}
+
+/* ---------- VARIAVEIS ---------- */
+function renderVar() {
+const mes = document.getElementById("varFiltroMes").value;
+const cat = document.getElementById("varFiltroCat").value;
+const forma = document.getElementById("varFiltroForma").value;
+const q = document.getElementById("varBusca").value.trim().toLowerCase();
+const ordem = document.getElementById("varOrdem").value;
+let rows = db.variaveis.filter(v => (!mes || mesDeISO(v.data) === mes) && (!cat || v.categoria === cat) && (!forma || v.formaPagamento === forma) && (!q || v.descricao.toLowerCase().includes(q)));
+if (ordem === "data") rows.sort((a, b) => b.data.localeCompare(a.data));
+else if (ordem === "valorDesc") rows.sort((a, b) => b.valor - a.valor);
+else rows.sort((a, b) => a.valor - b.valor);
+document.getElementById("varCountBadge").textContent = db.variaveis.length + (db.variaveis.length === 1 ? " lançamento" : " lançamentos");
+const body = document.getElementById("varBody");
+body.innerHTML = rows.length ? rows.map(v => `
+<tr>
+<td>${isoToBR(v.data)}</td>
+<td><strong>${esc(v.descricao)}</strong>${v.observacao ? `<div class="kpi-cap">${esc(v.observacao)}</div>` : ""}</td>
+<td>${esc(v.categoria)}</td>
+<td>${esc(v.formaPagamento)}</td>
+<td class="num mono">${esc(BRL.format(v.valor))}</td>
+<td><div class="row gap-1">
+<button class="btn small-btn btn-min" data-variant="outline" type="button" data-edit-var="${v.id}">Editar</button>
+<button class="btn small-btn btn-min" data-variant="ghost" type="button" data-del-var="${v.id}">Excluir</button>
+</div></td>
+</tr>`).join("") : `<tr><td colspan="6" class="empty-state">Nenhum gasto variável com estes filtros. Lance uma compra no formulário acima.</td></tr>`;
+const total = rows.reduce((s, v) => s + v.valor, 0);
+const ticket = rows.length ? total / rows.length : 0;
+document.getElementById("varFoot").innerHTML = `
+<tr class="total-row"><td colspan="4">Total${mes ? " de " + esc(mesLabel(mes)) : " (todos os meses)"}</td><td class="num mono">${esc(BRL.format(toNum(total)))}</td><td></td></tr>
+<tr><td colspan="4">Quantidade de lançamentos</td><td class="num">${rows.length}</td><td></td></tr>
+<tr><td colspan="4">Ticket médio</td><td class="num mono">${esc(BRL.format(toNum(ticket)))}</td><td></td></tr>`;
+}
+function validarVar() {
+let ok = true;
+const data = document.getElementById("varData").value;
+const desc = document.getElementById("varDesc").value.trim();
+const raw = document.getElementById("varValor").value;
+const cat = document.getElementById("varCat").value;
+const set = (id, msg) => { document.getElementById(id).textContent = msg; if (msg) ok = false; };
+set("varDataErr", data ? "" : "Informe a data do gasto.");
+set("varDescErr", desc ? "" : "Informe a descrição.");
+set("varValorErr", (raw !== "" && Number(raw) > 0) ? "" : "Informe um valor maior que zero.");
+set("varCatErr", cat ? "" : "Selecione uma categoria.");
+return ok;
+}
+function clearVarForm() {
+ui.editVar = null;
+document.getElementById("varId").value = "";
+document.getElementById("varData").value = hojeISO();
+document.getElementById("varDesc").value = "";
+document.getElementById("varValor").value = "";
+document.getElementById("varCat").value = "";
+document.getElementById("varForma").value = "PIX";
+document.getElementById("varObs").value = "";
+document.getElementById("varFormTitle").textContent = "Novo gasto variável";
+document.getElementById("varCancel").hidden = true;
+["varDataErr","varDescErr","varValorErr","varCatErr"].forEach(id => document.getElementById(id).textContent = "");
+}
+function editVar(id) {
+const v = db.variaveis.find(x => x.id === id); if (!v) return;
+ui.editVar = id;
+document.getElementById("varId").value = id;
+document.getElementById("varData").value = v.data;
+document.getElementById("varDesc").value = v.descricao;
+document.getElementById("varValor").value = v.valor;
+fillCatSelect(document.getElementById("varCat"), "Variável", v.categoria);
+document.getElementById("varForma").value = v.formaPagamento;
+document.getElementById("varObs").value = v.observacao || "";
+document.getElementById("varFormTitle").textContent = "Editar gasto variável";
+document.getElementById("varCancel").hidden = false;
+document.getElementById("varDesc").focus();
+}
+
+/* ---------- CATEGORIAS ---------- */
+function renderCategorias() {
+document.getElementById("catCountBadge").textContent = db.categorias.length + " categorias";
+document.getElementById("catBody").innerHTML = db.categorias.map(c => {
+const uso = usoCategoria(c.nome);
+return `<tr>
+<td><strong>${esc(c.nome)}</strong></td>
+<td><span class="pill pill-blue">${esc(c.tipo)}</span></td>
+<td>${uso} ${uso === 1 ? "lançamento" : "lançamentos"}</td>
+<td><div class="row gap-1">
+<button class="btn small-btn btn-min" data-variant="outline" type="button" data-edit-cat="${c.id}">Editar</button>
+<button class="btn small-btn btn-min" data-variant="ghost" type="button" data-del-cat="${c.id}">Excluir</button>
+</div></td></tr>`;
+}).join("");
+}
+function validarCat() {
+const nome = document.getElementById("catNome").value.trim();
+const id = document.getElementById("catId").value;
+let msg = "";
+if (!nome) msg = "Informe o nome da categoria.";
+else if (db.categorias.some(c => c.id !== id && c.nome.toLowerCase() === nome.toLowerCase())) msg = "Já existe uma categoria com este nome.";
+document.getElementById("catNomeErr").textContent = msg;
+return !msg;
+}
+function clearCatForm() {
+document.getElementById("catId").value = "";
+document.getElementById("catNome").value = "";
+document.getElementById("catTipo").value = "Fixo";
+document.getElementById("catSubmit").textContent = "Adicionar categoria";
+document.getElementById("catCancel").hidden = true;
+document.getElementById("catNomeErr").textContent = "";
+ui.editCat = null;
+}
+function editCat(id) {
+const c = db.categorias.find(x => x.id === id); if (!c) return;
+ui.editCat = id;
+document.getElementById("catId").value = id;
+document.getElementById("catNome").value = c.nome;
+document.getElementById("catTipo").value = c.tipo;
+document.getElementById("catSubmit").textContent = "Salvar categoria";
+document.getElementById("catCancel").hidden = false;
+document.getElementById("catNome").focus();
+}
+function delCat(id) {
+const c = db.categorias.find(x => x.id === id); if (!c) return;
+const uso = usoCategoria(c.nome);
+if (uso > 0) {
+confirmar("Categoria em uso", `"${c.nome}" está em ${uso} lançamento(s). A exclusão foi bloqueada. Você pode desativá-la para não aparecer nos formulários.`, () => {
+c.ativa = false; save(); toast(`Categoria "${c.nome}" desativada.`); renderAll();
+});
+document.getElementById("confirmYes").textContent = "Desativar";
+return;
+}
+confirmar("Excluir categoria", `Excluir a categoria "${c.nome}"?`, () => {
+db.categorias = db.categorias.filter(x => x.id !== id); save(); toast("Categoria excluída."); renderAll();
+});
+document.getElementById("confirmYes").textContent = "Excluir";
+}
+
+/* ---------- DADOS ---------- */
+function renderDados() {
+const meses = mesesComDados().size;
+document.getElementById("dadosKpis").innerHTML = [
+kpi("Gastos fixos", String(db.fixos.length), "Lançamentos cadastrados"),
+kpi("Gastos variáveis", String(db.variaveis.length), "Lançamentos cadastrados"),
+kpi("Categorias", String(db.categorias.length), "Categorias cadastradas"),
+kpi("Meses com dados", String(meses), "Meses com algum lançamento")
+].join("");
+}
+function downloadBlob(name, content, type) {
+const blob = new Blob([content], { type });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob); a.download = name; a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function csvCell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
+function csvNum(v) { return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function exportFixos() {
+const linhas = [["Mes de referencia","Descricao","Categoria","Valor","Dia de vencimento","Data de pagamento","Status","Observacao"].map(csvCell).join(";")];
+db.fixos.forEach(f => linhas.push([f.mesReferencia, f.descricao, f.categoria, csvNum(f.valor), f.diaVencimento || "", isoToBR(f.dataPagamento), f.status, f.observacao].map(csvCell).join(";")));
+downloadBlob("gastos_fixos.csv", "\ufeff" + linhas.join("\r\n"), "text/csv;charset=utf-8");
+toast("Gastos fixos exportados em CSV.", "success");
+}
+function exportVar() {
+const linhas = [["Data","Descricao","Categoria","Forma de pagamento","Valor","Observacao"].map(csvCell).join(";")];
+db.variaveis.forEach(v => linhas.push([isoToBR(v.data), v.descricao, v.categoria, v.formaPagamento, csvNum(v.valor), v.observacao].map(csvCell).join(";")));
+downloadBlob("gastos_variaveis.csv", "\ufeff" + linhas.join("\r\n"), "text/csv;charset=utf-8");
+toast("Gastos variáveis exportados em CSV.", "success");
+}
+function backup() {
+const d = Object.assign({}, db, { sample: false, exportadoEm: new Date().toISOString() });
+downloadBlob("backup_controle_financeiro.json", JSON.stringify(d, null, 2), "application/json");
+toast("Backup completo baixado.", "success");
+}
+function validarBackup(obj) {
+if (!obj || typeof obj !== "object") return "Arquivo inválido.";
+if (!Array.isArray(obj.categorias) || !Array.isArray(obj.fixos) || !Array.isArray(obj.variaveis)) return "O arquivo não contém categorias, fixos e variáveis.";
+for (const c of obj.categorias) if (!c.id || !c.nome || !["Fixo","Variável","Ambos"].includes(c.tipo)) return "Categoria inválida no arquivo.";
+for (const f of obj.fixos) if (!f.id || !f.descricao || !(Number(f.valor) > 0) || !/^\d{2}\/\d{4}$/.test(f.mesReferencia)) return "Gasto fixo inválido no arquivo.";
+for (const v of obj.variaveis) if (!v.id || !v.descricao || !(Number(v.valor) > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(v.data)) return "Gasto variável inválido no arquivo.";
+return "";
+}
+function importarBackup() {
+const input = document.getElementById("importFile");
+const err = document.getElementById("importErr");
+err.textContent = "";
+const file = input.files[0];
+if (!file) { err.textContent = "Selecione um arquivo .json."; return; }
+const reader = new FileReader();
+reader.onload = () => {
+let obj;
+try { obj = JSON.parse(reader.result); } catch (e) { err.textContent = "Não foi possível ler o JSON."; return; }
+const msg = validarBackup(obj);
+if (msg) { err.textContent = msg; return; }
+confirmar("Substituir dados", "Todos os dados atuais serão substituídos pelo backup. Esta ação não pode ser desfeita.", () => {
+db = { version: 1, sample: false, categorias: obj.categorias, fixos: obj.fixos, variaveis: obj.variaveis };
+save(); input.value = ""; toast("Backup importado com sucesso.", "success"); renderAll();
+});
+document.getElementById("confirmYes").textContent = "Substituir";
+};
+reader.readAsText(file);
+}
+function restaurarExemplo() {
+confirmar("Restaurar exemplo", "Substituir os dados atuais pelos dados de demonstração de 12/2026?", () => {
+db = seedData(); save(); toast("Dados de exemplo restaurados.", "success"); renderAll();
+});
+document.getElementById("confirmYes").textContent = "Restaurar";
+}
+
+/* ---------- EVENTOS ---------- */
+document.getElementById("tabBar").addEventListener("click", e => {
+const b = e.target.closest("button[data-tab]"); if (b) switchTab(b.dataset.tab);
+});
+document.getElementById("fixoForm").addEventListener("submit", e => {
+e.preventDefault();
+if (!validarFixo()) return;
+const id = document.getElementById("fixoId").value;
+const dia = document.getElementById("fixoVenc").value;
+const dados = {
+mesReferencia: fixoMesPicked(),
+descricao: document.getElementById("fixoDesc").value.trim(),
+valor: toNum(document.getElementById("fixoValor").value),
+categoria: document.getElementById("fixoCat").value,
+diaVencimento: dia ? Number(dia) : "",
+dataPagamento: document.getElementById("fixoDataPag").value,
+status: document.getElementById("fixoStatus").value,
+observacao: document.getElementById("fixoObs").value.trim()
+};
+if (id) { Object.assign(db.fixos.find(f => f.id === id), dados); toast("Gasto fixo atualizado.", "success"); }
+else { db.fixos.push(Object.assign({ id: uid() }, dados)); toast("Gasto fixo salvo.", "success"); }
+save(); clearFixoForm(); renderAll();
+});
+document.getElementById("fixoCancel").addEventListener("click", clearFixoForm);
+document.getElementById("fixoBody").addEventListener("click", e => {
+const t = e.target;
+if (t.dataset.pagar) return pagarFixo(t.dataset.pagar);
+if (t.dataset.editFixo) return editFixo(t.dataset.editFixo);
+if (t.dataset.delFixo) {
+const id = t.dataset.delFixo;
+const f = db.fixos.find(x => x.id === id);
+return confirmar("Excluir gasto fixo", `Excluir "${f.descricao}" de ${mesLabel(f.mesReferencia)}?`, () => {
+db.fixos = db.fixos.filter(x => x.id !== id); save(); toast("Gasto fixo excluído."); renderAll();
+});
+}
+});
+["fixoFiltroStatus","fixoBusca"].forEach(id => document.getElementById(id).addEventListener("input", renderFixos));
+document.getElementById("btnCopiarFixos").addEventListener("click", copiarFixos);
+
+document.getElementById("varForm").addEventListener("submit", e => {
+e.preventDefault();
+if (!validarVar()) return;
+const id = document.getElementById("varId").value;
+const dados = {
+data: document.getElementById("varData").value,
+descricao: document.getElementById("varDesc").value.trim(),
+valor: toNum(document.getElementById("varValor").value),
+categoria: document.getElementById("varCat").value,
+formaPagamento: document.getElementById("varForma").value,
+observacao: document.getElementById("varObs").value.trim()
+};
+if (id) { Object.assign(db.variaveis.find(v => v.id === id), dados); toast("Gasto variável atualizado.", "success"); }
+else { db.variaveis.push(Object.assign({ id: uid() }, dados)); toast("Gasto variável salvo.", "success"); }
+save(); clearVarForm(); renderAll();
+});
+document.getElementById("varCancel").addEventListener("click", clearVarForm);
+document.getElementById("varBody").addEventListener("click", e => {
+const t = e.target;
+if (t.dataset.editVar) return editVar(t.dataset.editVar);
+if (t.dataset.delVar) {
+const id = t.dataset.delVar;
+const v = db.variaveis.find(x => x.id === id);
+return confirmar("Excluir gasto", `Excluir "${v.descricao}" (${BRL.format(v.valor)})?`, () => {
+db.variaveis = db.variaveis.filter(x => x.id !== id); save(); toast("Gasto excluído."); renderAll();
+});
+}
+});
+["varFiltroCat","varFiltroForma","varOrdem"].forEach(id => document.getElementById(id).addEventListener("change", renderVar));
+document.getElementById("varBusca").addEventListener("input", renderVar);
+
+document.getElementById("catForm").addEventListener("submit", e => {
+e.preventDefault();
+if (!validarCat()) return;
+const id = document.getElementById("catId").value;
+const nome = document.getElementById("catNome").value.trim();
+const tipo = document.getElementById("catTipo").value;
+if (id) {
+const c = db.categorias.find(x => x.id === id);
+const antigo = c.nome;
+c.nome = nome; c.tipo = tipo;
+db.fixos.forEach(f => { if (f.categoria === antigo) f.categoria = nome; });
+db.variaveis.forEach(v => { if (v.categoria === antigo) v.categoria = nome; });
+toast("Categoria atualizada.", "success");
+} else {
+db.categorias.push({ id: uid(), nome, tipo, ativa: true });
+toast("Categoria adicionada.", "success");
+}
+save(); clearCatForm(); renderAll();
+});
+document.getElementById("catCancel").addEventListener("click", clearCatForm);
+document.getElementById("catBody").addEventListener("click", e => {
+const t = e.target;
+if (t.dataset.editCat) return editCat(t.dataset.editCat);
+if (t.dataset.delCat) return delCat(t.dataset.delCat);
+});
+
+document.getElementById("dashBody") ;
+document.getElementById("pendingList").addEventListener("click", e => {
+if (e.target.dataset.pagar) pagarFixo(e.target.dataset.pagar);
+});
+
+document.getElementById("btnExpFixos").addEventListener("click", exportFixos);
+document.getElementById("btnExpVar").addEventListener("click", exportVar);
+document.getElementById("btnBackup").addEventListener("click", backup);
+document.getElementById("btnImport").addEventListener("click", importarBackup);
+document.getElementById("btnRestaurarExemplo").addEventListener("click", restaurarExemplo);
+
+document.getElementById("confirmYes").addEventListener("click", () => {
+const cb = ui.pendingConfirm; ui.pendingConfirm = null;
+document.getElementById("confirmDialog").close();
+if (cb) cb();
+});
+document.getElementById("confirmNo").addEventListener("click", () => {
+ui.pendingConfirm = null;
+document.getElementById("confirmDialog").close();
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+clearFixoForm();
+clearVarForm();
+clearCatForm();
+renderTabs();
+renderAll();
+});
+if (document.readyState !== "loading") {
+clearFixoForm(); clearVarForm(); clearCatForm(); renderTabs(); renderAll();
+}
+})();
+</script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"7004b19d732d43b298810595cc4050b1","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
